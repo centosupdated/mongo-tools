@@ -1,6 +1,7 @@
 %global with_bundled 1
 %global with_debug 1
 %global with_check 1
+%undefine _debugsource_packages
 
 %global provider        github
 %global provider_tld    com
@@ -19,13 +20,13 @@
 # BUILD_ID can be generated for golang build no matter of debuginfo
 %define gobuild(o:) \
 %ifnarch ppc64 \
-scl enable go-toolset-1.10 -- go build -buildmode pie -compiler gc -tags=rpm_crashtraceback -ldflags "${LDFLAGS:-} -B 0x$(head -c20 /dev/urandom|od -An -tx1|tr -d ' \\n') -extldflags '%__global_ldflags'" -a -v -x %{?**};\
+go build -buildmode pie -compiler gc -tags=rpm_crashtraceback -ldflags "${LDFLAGS:-} -B 0x$(head -c20 /dev/urandom|od -An -tx1|tr -d ' \\n') -extldflags '%__global_ldflags'" -a -v -x %{?**};\
 %else \
-scl enable go-toolset-1.10 -- go build -compiler gc -tags=rpm_crashtraceback -ldflags "${LDFLAGS:-} -B 0x$(head -c20 /dev/urandom|od -An -tx1|tr -d ' \\n') -extldflags '%__global_ldflags'" -a -v -x %{?**};\
+go build -compiler gc -tags=rpm_crashtraceback -ldflags "${LDFLAGS:-} -B 0x$(head -c20 /dev/urandom|od -An -tx1|tr -d ' \\n') -extldflags '%__global_ldflags'" -a -v -x %{?**};\
 %endif
 
 # Define commands for testing - from go-compilers-golang-compiler rpm
-%define gotest() scl enable go-toolset-1.10 'go test -compiler gc -ldflags "${LDFLAGS:-}" %{?**}';
+%define gotest() go test -compiler gc -ldflags "${LDFLAGS:-}" %{?**};
 
 
 Name:		%{repo}
@@ -49,12 +50,13 @@ Source9:        https://github.com/mongodb/mongo/raw/%{mongohash}/debian/mongoto
 Source10:       https://github.com/mongodb/mongo/raw/%{mongohash}/APACHE-2.0.txt
 
 Patch0:         change-import-path.patch
+Patch1:         mongodb-tools-fixparam.patch
 
 # e.g. el6 has ppc64 arch without gcc-go, so EA tag is required
-ExclusiveArch:  x86_64 aarch64 ppc64le s390x
+ExclusiveArch:  x86_64 aarch64 ppc64le s390x %{arm}
 # If go_compiler is not set to 1, there is no virtual provide. Use golang instead.
 #BuildRequires:  %{?go_compiler:compiler(go-compiler)}%{!?go_compiler:golang}
-BuildRequires:  go-toolset-1.10-golang
+BuildRequires:  golang
 BuildRequires:  openssl-devel
 
 %if ! 0%{?with_bundled}
@@ -127,6 +129,7 @@ building other packages which use %{project}/%{repo}.
 %if ! 0%{?with_bundled}
 %patch0 -p1
 %endif
+%patch1 -p1
 
 sed -i.bak -e "s/built-without-version-string/%{version}/" \
            -e "s/built-without-git-spec/%{shortcommit}/" \
