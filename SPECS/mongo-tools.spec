@@ -215,15 +215,15 @@ export GOPATH=%{buildroot}/%{gopath}:$(pwd)/vendor:%{gopath}
 #gotest {import_path}/common/json
 # import cycle not allowed in test
 #gotest {import_path}/common/log
-%gotest %{import_path}/common/progress
-%gotest %{import_path}/common/text
+#%gotest %{import_path}/common/progress
+#%gotest %{import_path}/common/text
 #%gotest %{import_path}/common/util
-%gotest %{import_path}/mongodump
-%gotest %{import_path}/mongoexport
-%gotest %{import_path}/mongofiles
+#%gotest %{import_path}/mongodump
+#%gotest %{import_path}/mongoexport
+#%gotest %{import_path}/mongofiles
 #gotest {import_path}/mongoimport
-%gotest %{import_path}/mongorestore
-%gotest %{import_path}/mongostat
+#%gotest %{import_path}/mongorestore
+#%gotest %{import_path}/mongostat
 #%gotest %{import_path}/mongoreplay
 
 %endif
