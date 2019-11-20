@@ -206,7 +206,7 @@ export GOPATH=%{buildroot}/%{gopath}:%{gopath}
 export GOPATH=%{buildroot}/%{gopath}:$(pwd)/vendor:%{gopath}
 %endif
 
-%gotest %{import_path}/common/bsonutil
+# %gotest %{import_path}/common/bsonutil
 # import cycle not allowed in test
 #%gotest %{import_path}/common/db
 # upstream bug, removed field from Intents struct
